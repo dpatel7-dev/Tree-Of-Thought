@@ -1,4 +1,5 @@
 'use strict';
+const LightDark = require('./look'); // light or dark for every app, set in pca
 // Colours. Tree of Thought paints its own background (a forest floor, a meadow
 // or an autumn wood), so it looks the same in every terminal.
 
@@ -33,6 +34,8 @@ let current = THEMES.grove;
 let currentName = 'grove';
 
 function use(name) {
+  // light or dark for every app is set in pca: Meadow when it's light, Grove when it's dark
+  name = LightDark.pick(THEMES[name] ? name : 'grove', { light: 'meadow', dark: 'grove', isLight: (n) => n === 'meadow' });
   currentName = THEMES[name] ? name : 'grove';
   current = THEMES[currentName];
   return current;
