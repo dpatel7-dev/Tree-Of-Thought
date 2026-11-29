@@ -171,7 +171,7 @@ function status(keys = St.keys.load()) {
 // ── the clipboard (only read while you're on a "make a key" step) ─────────────
 function readClipboard() {
   const tries = process.platform === 'darwin' ? [['pbpaste', []]]
-    : process.platform === 'win32' ? [['powershell', ['-NoProfile', '-Command', 'Get-Clipboard']]]
+    : process.platform === 'win32' ? [['powershell', ['-NoProfile', '-NonInteractive', '-Command', '[Console]::OutputEncoding = [Text.Encoding]::UTF8; Get-Clipboard -Raw']]]
       : [['wl-paste', ['-n']], ['xclip', ['-o', '-selection', 'clipboard']], ['xsel', ['-ob']]];
   for (const [cmd, args] of tries) {
     try {

@@ -1,6 +1,9 @@
 # Changelog
 
 
+## 2.4.1
+- On Windows, copying an answer keeps every letter (accents, emoji and code symbols used to come out garbled), and opening links always works.
+
 ## 2.4.0
 - **Light or dark, set once for every app:** press **L** in pca (or `pca look light`, `pca look dark`, `pca look auto`). When it's light, Tree of Thought uses Meadow; when it's dark, Grove.
 

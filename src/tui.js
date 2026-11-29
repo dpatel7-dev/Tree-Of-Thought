@@ -236,7 +236,7 @@ function copy(text, output = process.stdout) {
       : [['wl-copy', []], ['xclip', ['-selection', 'clipboard']], ['xsel', ['--clipboard', '--input']]];
   for (const [cmd, args] of tries) {
     try {
-      const r = spawnSync(cmd, args, { input: text, stdio: ['pipe', 'ignore', 'ignore'], timeout: 3000 });
+      const r = spawnSync(cmd, args, { input: cmd === 'clip' ? Buffer.concat([Buffer.from([0xff, 0xfe]), Buffer.from(String(text), 'utf16le')]) : text, stdio: ['pipe', 'ignore', 'ignore'], timeout: 3000 });
       if (r.status === 0) return true;
     } catch { /* try the next */ }
   }
@@ -249,7 +249,7 @@ function open(target) {
   if (process.env.TUI_NO_OPEN === '1') return false;
   const { spawn } = require('child_process');
   const [cmd, args] = process.platform === 'darwin' ? ['open', [target]]
-    : process.platform === 'win32' ? ['cmd', ['/c', 'start', '""', target]]
+    : process.platform === 'win32' ? (/^[a-z][a-z0-9+.-]*:/i.test(target) && !/^[a-z]:[\/]/i.test(target) ? ['rundll32', ['url.dll,FileProtocolHandler', target]] : ['explorer.exe', [target]])
       : ['xdg-open', [target]];
   try {
     spawn(cmd, args, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();
