@@ -446,10 +446,17 @@ function uninstall(all) {
   const root = St.home();
   let launcher = '';
   try { launcher = fs.readFileSync(path.join(root, 'launcher'), 'utf8').trim(); } catch { /* not installed by the installer */ }
-  for (const p of [path.join(root, 'app'), path.join(root, 'node')]) fs.rmSync(p, { recursive: true, force: true });
+  for (const p of [path.join(root, 'app'), path.join(root, 'node')]) gone(p);
   if (launcher && /tot(\.cmd)?$/.test(launcher)) fs.rmSync(launcher, { force: true });
-  if (all) fs.rmSync(root, { recursive: true, force: true });
+  if (all) gone(root);
   out(`  Tree of Thought is uninstalled.${all ? '' : ` Your chats and keys are still in ${root} (delete that folder to remove them too).`}`);
 }
 
+
+/** Delete a folder. Windows won't delete a program while it runs (this app's own node.exe, when it has
+ *  one): whatever is left goes a moment after it has finished. */
+function gone(dir) {
+  try { fs.rmSync(dir, { recursive: true, force: true }); return; } catch (e) { if (process.platform !== 'win32') throw e; }
+  require('child_process').spawn('cmd', ['/d', '/c', `ping -n 3 127.0.0.1 >nul & rmdir /s /q "${dir}"`], { detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true }).unref();
+}
 module.exports = { main, HELP };

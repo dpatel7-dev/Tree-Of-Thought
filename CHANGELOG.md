@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.4.3
+- Windows: uninstalling finishes even when it has its own copy of Node (Windows won't delete a program while it runs, so the last of it goes a moment after).
+
 ## 2.4.2
 - On Windows: pinning or attaching a file that isn't there says so (it used to get stuck), and dropping a file from File Explorer into the terminal attaches it, like on a Mac.
 
