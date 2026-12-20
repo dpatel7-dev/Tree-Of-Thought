@@ -1,5 +1,7 @@
 # Changelog
 
+## 2.4.2
+- On Windows: pinning or attaching a file that isn't there says so (it used to get stuck), and dropping a file from File Explorer into the terminal attaches it, like on a Mac.
 
 ## 2.4.1
 - On Windows, copying an answer keeps every letter (accents, emoji and code symbols used to come out garbled), and opening links always works.

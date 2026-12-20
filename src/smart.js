@@ -150,12 +150,13 @@ function localPicks(mem = os.totalmem()) {
 const MAX_FILE = 200 * 1024;
 
 /** Read a file to send with a question: { name, path, text, bytes }. Throws a friendly error. */
-function attach(p, cwd = process.cwd()) {
+function attach(p, cwd = process.cwd(), again = false) {
   const full = path.resolve(cwd, String(p || '').replace(/^~(?=$|\/|\\)/, os.homedir()).replace(/^["']|["']$/g, ''));
   let st;
   try { st = fs.statSync(full); } catch {
-    const plain = full.replace(/\\(.)/g, '$1'); // a path dragged into the terminal: "My\ Notes.md"
-    if (plain !== full) return attach(plain, cwd);
+    // a path dragged into a Mac or Linux terminal: "My\ Notes.md" (on Windows a backslash is just a folder)
+    const plain = process.platform === 'win32' ? full : full.replace(/\\(.)/g, '$1');
+    if (plain !== full && !again) return attach(plain, cwd, true);
     throw new Error(`There's no file at ${full}`);
   }
   if (st.isDirectory()) throw new Error(`${path.basename(full)} is a folder. Attach the files inside it one at a time.`);

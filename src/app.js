@@ -243,8 +243,13 @@ class App {
     }
     const page = this.menu && this.menu.stack[this.menu.stack.length - 1];
     if (page && page.input) { page.input.ed.insert(t.replace(/\n/g, ' ')); return this.dirty(); }
-    const paths = t.trim().split(/(?<!\\) (?=[/~])/).map((x) => x.trim().replace(/\\(.)/g, '$1').replace(/^'(.*)'$/, '$1'));
-    const files = paths.every((x) => /^[/~]/.test(x) && x.length < 1024) ? paths.map((x) => { try { return S.attach(x); } catch { return null; } }) : [];
+    // files dropped into the terminal: /Users/me/My\ Notes.md on a Mac, "C:\Users\me\My Notes.md" on Windows
+    const win = process.platform === 'win32';
+    const paths = win
+      ? (t.trim().match(/"[^"]+"|\S+/g) || []).map((x) => x.replace(/^"(.*)"$/, '$1'))
+      : t.trim().split(/(?<!\\) (?=[/~])/).map((x) => x.trim().replace(/\\(.)/g, '$1').replace(/^'(.*)'$/, '$1'));
+    const looks = (x) => (win ? /^([a-z]:[\\/]|\\\\|~)/i : /^[/~]/).test(x) && x.length < 1024;
+    const files = paths.length && paths.every(looks) ? paths.map((x) => { try { return S.attach(x); } catch { return null; } }) : [];
     if (files.length && files.every(Boolean)) { for (const f of files) this.attachFile(f); return this.dirty(); }
     this.ed.insert(t);
     this.dirty();
